@@ -1,3 +1,5 @@
+Also viewable as [a gist](https://gist.github.com/johnnycrich/14a17d323fe0c9a128bc).
+
         # Reverse proxy config for app server
         # Based partially on: https://www.digitalocean.com/community/tutorials/how-to-set-up-a-node-js-application-for-production-on-ubuntu-14-04
 
