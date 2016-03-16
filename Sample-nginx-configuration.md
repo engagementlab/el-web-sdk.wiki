@@ -1,129 +1,131 @@
-# Reverse proxy config for app server
-# Based partially on: https://www.digitalocean.com/community/tutorials/how-to-set-up-a-node-js-application-for-production-on-ubuntu-14-04
+        # Reverse proxy config for app server
+        # Based partially on: https://www.digitalocean.com/community/tutorials/how-to-set-up-a-node-js-application-for-production-on-ubuntu-14-04
 
-# Civic Seed (port 8000)
-server {
+        # App running on port 8000)
+        server {
 
-    listen 80;
+            listen 80;
 
-    server_name www.civicseed.org civicseed.org;
+            server_name www.domain.org domain.org;
 
-    # enable gzip
-    gzip on;
-    gzip_comp_level 6;
-    gzip_vary on;
-    gzip_min_length  1000;
-    gzip_proxied any;
-    gzip_buffers 16 8k;
+            # enable gzip
+            gzip on;
+            gzip_comp_level 6;
+            gzip_vary on;
+            gzip_min_length  1000;
+            gzip_proxied any;
+            gzip_buffers 16 8k;
 
-    # we only gzip these mime-types (since there's no use to gzip jpegs)
-    gzip_types text/plain text/css application/json application/x-javascript text/xml application/xml application/xml+rss text/javascript;
+            # we only gzip these mime-types (since there's no use to gzip jpegs)
+            gzip_types text/plain text/css application/json application/x-javascript text/xml application/xml application/xml+rss text/javascript;
 
-    location / {
-       proxy_pass http://127.0.0.1:8000;
-       proxy_http_version 1.1;
+            location / {
+               proxy_pass http://127.0.0.1:8000;
+               proxy_http_version 1.1;
 
-       proxy_set_header Upgrade $http_upgrade;
-       proxy_set_header Connection 'upgrade';
-       proxy_set_header Host $host;
+               proxy_set_header Upgrade $http_upgrade;
+               proxy_set_header Connection 'upgrade';
+               proxy_set_header Host $host;
 
-       proxy_cache_bypass $http_upgrade;
-    }
+               proxy_cache_bypass $http_upgrade;
+            }
 
-}
+        }
 
-# HTTP server at port 80 (elab)
-server {
+        # HTTP server at port 80 (for redirection to https)
+        server {
 
-      listen 80;
-      server_name elab.emerson.edu engagementlab.emerson.edu www.elab.emerson.edu;
-      ## redirect http to https ##
-     rewrite ^ https://$server_name$request_uri? permanent;
+              listen 80;
+              server_name subdomain.domain.edu www.subdomain.domain.edu www.domain.edu;
+              ## redirect http to https ##
+             rewrite ^ https://$server_name$request_uri? permanent;
 
-}
+        }
 
-# Risk Horizon (port 3000/riskhorizon)
-server {
+        # Map a url to sub-page (port 3000/subpage1)
+        server {
 
-    listen 80;
+            listen 80;
 
-    server_name www.riskhorizon.org riskhorizon.org;
+            server_name www.domain2.edu domain2.edu;
 
-    location / {
-       proxy_pass http://127.0.0.1:3000/riskhorizon;
-       proxy_http_version 1.1;
+            location / {
+               proxy_pass http://127.0.0.1:3000/subpage1;
+               proxy_http_version 1.1;
 
-       proxy_set_header Upgrade $http_upgrade;
-       proxy_set_header Connection 'upgrade';
-       proxy_set_header Host elab.emerson.edu;
+               proxy_set_header Upgrade $http_upgrade;
+               proxy_set_header Connection 'upgrade';
+               proxy_set_header Host www.domain.edu;
 
-       proxy_cache_bypass $http_upgrade;
-    }
-}
+               proxy_cache_bypass $http_upgrade;
+            }
+        }
 
-# Civic Media Project (port 3000/projects/civic-media/civic-media-project)
-server {
+        # Another way to map sub-page to external URL,
+        # forcing nginx to redirect all resource request to primary domain (port 3000/subpage1/subpage2/)
+        server {
 
-    listen 80;
+            listen 80;
 
-    server_name www.civicmediaproject.com civicmediaproject.com www.civicmediaproject.net civicmediaproject.net;
+            server_name domain3.net www.domain3.net;
 
-    location / {
-       access_log /var/log/nginx/cmp.access.log;
-       proxy_pass http://127.0.0.1:3000/projects/civic-media/civic-media-project;
-       proxy_http_version 1.1;
+            location / {
+               # debug-only log
+               access_log /var/log/nginx/domain3.access.log;
+               proxy_pass http://127.0.0.1:3000/subpage1/subpage2/;
+               proxy_http_version 1.1;
 
-       proxy_set_header Upgrade $http_upgrade;
-       proxy_set_header Connection 'upgrade';
-       proxy_set_header Host elab.emerson.edu;
+               proxy_set_header Upgrade $http_upgrade;
+               proxy_set_header Connection 'upgrade';
+               proxy_set_header Host www.domain.edu;
 
-       proxy_cache_bypass $http_upgrade;
+               proxy_cache_bypass $http_upgrade;
 
-    }
+            }
 
-    # Redirect all asset urls to correct domain
-    location ~ ^/(.+) {
-       return 301 https://elab.emerson.edu/;
-    }
+            # Redirect all asset urls to correct domain
+            location ~ ^/(.+) {
+               return 301 https://www.domain.edu/;
+            }
 
-}
+        }
 
 
-# Engage Lab website (port 3000)
-server {
+        # A secure website (port 3000)
+        server {
 
-    listen 443 ssl;
+            listen 443 ssl;
 
-    # enable gzip
-    gzip on;
-    gzip_comp_level 6;
-    gzip_vary on;
-    gzip_min_length  1000;
-    gzip_proxied any;
-    gzip_buffers 16 8k;
+            # enable gzip
+            gzip on;
+            gzip_comp_level 6;
+            gzip_vary on;
+            gzip_min_length  1000;
+            gzip_proxied any;
+            gzip_buffers 16 8k;
 
-    # we only gzip these mime-types (since there's no use to gzip jpegs)
-    gzip_types text/plain text/css application/json application/x-javascript text/xml application/xml application/xml+rss text/javascript;
+            # we only gzip these mime-types (since there's no use to gzip jpegs)
+            gzip_types text/plain text/css application/json application/x-javascript text/xml application/xml application/xml+rss text/javascript;
 
-    ssl_certificate /etc/letsencrypt/live/elab.emerson.edu/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/elab.emerson.edu/privkey.pem;
+            ssl_certificate /etc/letsencrypt/live/domain.edu/fullchain.pem;
+            ssl_certificate_key /etc/letsencrypt/live/domamin.edu/privkey.pem;
 
-    ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
-    ssl_prefer_server_ciphers on;
-    ssl_ciphers 'EECDH+AESGCM:EDH+AESGCM:AES256+EECDH:AES256+EDH';
+            ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
+            ssl_prefer_server_ciphers on;
+            ssl_ciphers 'EECDH+AESGCM:EDH+AESGCM:AES256+EECDH:AES256+EDH';
 
-    server_name apps.elab.emerson.edu;
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_http_version 1.1;
+            server_name internal_subdomain.emerson.edu;
+            location / {
+                proxy_pass http://127.0.0.1:3000;
+                proxy_http_version 1.1;
 
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
+                proxy_set_header Upgrade $http_upgrade;
+                proxy_set_header Connection 'upgrade';
+                proxy_set_header Host $host;
 
-        proxy_cache_bypass $http_upgrade;
+                proxy_cache_bypass $http_upgrade;
 
-        client_max_body_size 500M;
-    }
+                client_max_body_size 500M;
+            }
 
-}
+        }
