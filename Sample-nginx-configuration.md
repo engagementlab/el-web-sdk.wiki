@@ -37,10 +37,24 @@ Also viewable as [a gist](https://gist.github.com/johnnycrich/14a17d323fe0c9a128
         # HTTP server at port 80 (for redirection to https)
         server {
 
-              listen 80;
-              server_name subdomain.domain.edu www.subdomain.domain.edu www.domain.edu;
-              ## redirect http to https ##
-             rewrite ^ https://$server_name$request_uri? permanent;
+             listen 80;
+             server_name subdomain.domain.edu www.subdomain.domain.edu www.domain.edu;
+
+             # Required for SSL auto-renew
+             location '/.well-known/acme-challenge' {
+
+                default_type "text/plain";
+                root /tmp/letsencrypt-auto;
+
+              }
+
+              # All other traffic
+              location / {
+
+                ## redirect http to https ##
+                rewrite ^ https://$server_name$request_uri? permanent;
+
+              }
 
         }
 
