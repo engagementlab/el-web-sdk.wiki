@@ -1,4 +1,7 @@
+
 # Style Guide to Elab QA Testing
+
+## (originally by [esalling23](https://github.com/esalling23))
 
 ### Using Github to log issues
 
